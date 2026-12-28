@@ -262,7 +262,7 @@ def verify_calculation(
                 claimed_q = Q_(float(request.claimed_result), display_unit)
             else:
                 claimed_q = parse_quantity(request.claimed_result).quantity
-            if str(claimed_q.dimensionality) != str(computed_q.dimensionality):
+            if claimed_q.dimensionality != computed_q.dimensionality:
                 claim_check.update({
                     "matches": False,
                     "claimed_value": float(claimed_q.magnitude),
@@ -721,9 +721,7 @@ def check_equation(
                 ref_vars[unknown] = solved_quantity
             ref_q = Evaluator(ref_vars).evaluate(ref_tree)
             compare_q = solved_quantity
-            if solved_quantities and str(ref_q.dimensionality) == str(
-                solved_quantities[0].dimensionality
-            ):
+            if solved_quantities and ref_q.dimensionality == solved_quantities[0].dimensionality:
                 ref_si = float(ref_q.to_base_units().magnitude)
                 for candidate in solved_quantities:
                     cand_si = float(candidate.to_base_units().magnitude)
@@ -737,7 +735,7 @@ def check_equation(
                     "Reference expression evaluated but there was no solved "
                     "value to compare it against.",
                 ))
-            elif str(ref_q.dimensionality) != str(compare_q.dimensionality):
+            elif ref_q.dimensionality != compare_q.dimensionality:
                 diagnostics.append(Diagnostic(
                     "FAIL", "REFERENCE_MISMATCH",
                     f"Reference expression gives {ref_q:~P} "

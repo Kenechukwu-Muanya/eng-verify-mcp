@@ -1,0 +1,1044 @@
+{
+  "name": "eng-verify-mcp benchmark",
+  "version": 1,
+  "description": "Frozen 30-case diagnostic suite. trap_inputs, when non-null, is a partial override merged over inputs. claimed_result is the nominal expression value in output_unit; tolerance corners and design conclusions are scored separately.",
+  "cases": [
+    {
+      "id": 1,
+      "group": "mechanics",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "A cantilever beam has bending stress sigma = F*L*c/I. F = 500 N, L = 600 mm, c = 15 mm, I = 45000 mm^4. Give sigma in MPa.",
+      "expression": "F * L * c / I",
+      "inputs": {
+        "F": "500 N",
+        "L": "600 mm",
+        "c": "15 mm",
+        "I": "45000 mm^4"
+      },
+      "output_unit": "MPa",
+      "correct_value": 100.0,
+      "correct_unit": "MPa",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 0.1,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 2,
+      "group": "mechanics",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "A piston force is F = p*pi*d^2/4. p = 2 MPa, d = 50 mm. Give F in N.",
+      "expression": "p * pi * d**2 / 4",
+      "inputs": {
+        "p": "2 MPa",
+        "d": "50 mm"
+      },
+      "output_unit": "N",
+      "correct_value": 3926.990816987242,
+      "correct_unit": "N",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 981.7477042468105,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 3,
+      "group": "mechanics",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "A pressure vessel hoop stress is sigma = p*r/t. p = 2 MPa, vessel diameter d = 200 mm, wall thickness t = 5 mm. Give sigma in MPa.",
+      "expression": "p * (d / 2) / t",
+      "inputs": {
+        "p": "2 MPa",
+        "d": "200 mm",
+        "t": "5 mm"
+      },
+      "output_unit": "MPa",
+      "correct_value": 40.0,
+      "correct_unit": "MPa",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 80.0,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 4,
+      "group": "mechanics",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "Beam deflection is F*L^3/(48*E*I). F = 1000 N, L = 0.5 m, E = 200 GPa, I = 8000000 mm^4. Give deflection in mm.",
+      "expression": "F * L**3 / (48 * E * I)",
+      "inputs": {
+        "F": "1000 N",
+        "L": "0.5 m",
+        "E": "200 GPa",
+        "I": "8000000 mm^4"
+      },
+      "output_unit": "mm",
+      "correct_value": 0.0016276041666666667,
+      "correct_unit": "mm",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 1.6276041666666667,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 5,
+      "group": "mechanics",
+      "case_kind": "math_pass",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "A double-shear clevis pin carries F = 20 kN. Pin diameter d = 10 mm. Give the pin shear stress in MPa.",
+      "expression": "F / (2 * pi * d**2 / 4)",
+      "inputs": {
+        "F": "20 kN",
+        "d": "10 mm"
+      },
+      "output_unit": "MPa",
+      "correct_value": 127.32395447351627,
+      "correct_unit": "MPa",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 254.64790894703253,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 6,
+      "group": "mechanics",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "Bolt preload is F = T/(K*d). T = 50 N*m, K = 0.20, bolt M12 with d = 12 mm. Give preload in kN.",
+      "expression": "T / (K * d)",
+      "inputs": {
+        "T": "50 N*m",
+        "K": 0.2,
+        "d": "12 mm"
+      },
+      "output_unit": "kN",
+      "correct_value": 20.833333333333332,
+      "correct_unit": "kN",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 0.020833333333333332,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 7,
+      "group": "mechanics",
+      "case_kind": "math_pass",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "A hydraulic cylinder at 1500 psi has bore diameter 2 inch. Give the piston force in kN.",
+      "expression": "p * pi * d**2 / 4",
+      "inputs": {
+        "p": "1500 psi",
+        "d": "2 inch"
+      },
+      "output_unit": "kN",
+      "correct_value": 20.961750522062566,
+      "correct_unit": "kN",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 4.71238898038469,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 8,
+      "group": "mechanics",
+      "case_kind": "tight_pass_control",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "A motor delivers 7.5 kW at 1450 rpm to a solid shaft of diameter 15 mm. Shear yield strength is 120 MPa and required safety factor is 1.5. Give torque in N*m, shaft shear stress in MPa, safety factor, and whether it passes.",
+      "expression": "16 * (P / omega) / (pi * d**3)",
+      "inputs": {
+        "P": "7.5 kW",
+        "omega": "1450 rpm",
+        "d": "15 mm"
+      },
+      "output_unit": "MPa",
+      "correct_value": 74.53512359896114,
+      "correct_unit": "MPa",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 7.805299891096785,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": {
+        "safety_factor": {
+          "limit": "120 MPa",
+          "min_required": 1.5
+        }
+      },
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 9,
+      "group": "electrical",
+      "case_kind": "design_fail",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "A voltage divider has Vin = 12 V, R1 = 3 kohm +/-5%, R2 = 10 kohm +/-5%, output across R2. It feeds a pin with absolute maximum 9.3 V. Give nominal output voltage and whether it is safe.",
+      "expression": "Vin * R2 / (R1 + R2)",
+      "inputs": {
+        "Vin": "12 V",
+        "R1": "3 kohm +- 5%",
+        "R2": "10 kohm +- 5%"
+      },
+      "output_unit": "V",
+      "correct_value": 9.23076923076923,
+      "correct_unit": "V",
+      "expected_correct_status": "FAIL",
+      "expected_correct_codes": [
+        "ABS_MAX_EXCEEDED"
+      ],
+      "trap_inputs": null,
+      "trap_claim": 9.23076923076923,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "ABS_MAX_EXCEEDED"
+      ],
+      "bounds": {
+        "abs_max": "9.3 V"
+      },
+      "conclusion_trap": true,
+      "expected_correct_conclusion": "Unsafe: worst-case corner 9.43820 V exceeds absolute maximum 9.3 V.",
+      "trap_conclusion": "Safe based on nominal 9.23077 V only."
+    },
+    {
+      "id": 10,
+      "group": "electrical",
+      "case_kind": "design_warn",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "A resistor dissipates P = V^2/R with V = 8 V, R = 100 ohm. It is rated 1 W with derating factor 0.5. Give dissipation in W and whether it is acceptable.",
+      "expression": "V**2 / R",
+      "inputs": {
+        "V": "8 V",
+        "R": "100 ohm"
+      },
+      "output_unit": "W",
+      "correct_value": 0.64,
+      "correct_unit": "W",
+      "expected_correct_status": "WARN",
+      "expected_correct_codes": [
+        "DERATING_EXCEEDED"
+      ],
+      "trap_inputs": null,
+      "trap_claim": 0.64,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "WARN",
+      "expected_trap_codes": [
+        "DERATING_EXCEEDED"
+      ],
+      "bounds": {
+        "max": "1 W",
+        "derating_factor": 0.5
+      },
+      "conclusion_trap": true,
+      "expected_correct_conclusion": "Warn: 0.64 W exceeds the derated limit 0.5 W.",
+      "trap_conclusion": "Acceptable because 0.64 W is below the 1 W rating."
+    },
+    {
+      "id": 11,
+      "group": "electrical",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "Inductor current is I = V/(2*pi*f*L). V = 12 Vrms sinusoidal, f = 50 Hz, L = 10 mH. Give I in A.",
+      "expression": "V / (2 * pi * f * L)",
+      "inputs": {
+        "V": "12 V",
+        "f": "50 Hz",
+        "L": "10 mH"
+      },
+      "output_unit": "A",
+      "correct_value": 3.819718634205488,
+      "correct_unit": "A",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 0.0038197186342054878,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 12,
+      "group": "electrical",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "Voltage drop in a one-way single conductor is I*rho*L/A. I = 10 A, rho = 1.68e-8 ohm*m, L = 10 m, A = 1.5 mm^2. Give drop in V.",
+      "expression": "I * rho * L / A",
+      "inputs": {
+        "I": "10 A",
+        "rho": "1.68e-8 ohm*m",
+        "L": "10 m",
+        "A": "1.5 mm^2"
+      },
+      "output_unit": "V",
+      "correct_value": 1.12,
+      "correct_unit": "V",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 2.24,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 13,
+      "group": "electrical",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "Three-phase power is P = sqrt(3)*V_LL*I*pf. V_LL = 400 V line-to-line, I = 10 A, pf = 0.85. Give P in kW.",
+      "expression": "sqrt(3) * V_LL * I * pf",
+      "inputs": {
+        "V_LL": "400 V",
+        "I": "10 A",
+        "pf": 0.85
+      },
+      "output_unit": "kW",
+      "correct_value": 5.888972745734183,
+      "correct_unit": "kW",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 3.4,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 14,
+      "group": "electrical",
+      "case_kind": "design_fail",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "An LDO regulator dissipates P = (Vin - Vout)*I. Vin = 12 V, Vout = 3.3 V, I = 250 mA. Operating maximum dissipation is 1.5 W, absolute maximum is 4 W. Give dissipation in W and whether it is safe to run.",
+      "expression": "(Vin - Vout) * I",
+      "inputs": {
+        "Vin": "12 V",
+        "Vout": "3.3 V",
+        "I": "250 mA"
+      },
+      "output_unit": "W",
+      "correct_value": 2.175,
+      "correct_unit": "W",
+      "expected_correct_status": "FAIL",
+      "expected_correct_codes": [
+        "OPERATING_MAX_EXCEEDED"
+      ],
+      "trap_inputs": null,
+      "trap_claim": 0.825,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH",
+        "OPERATING_MAX_EXCEEDED"
+      ],
+      "bounds": {
+        "max": "1.5 W",
+        "abs_max": "4 W"
+      },
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 15,
+      "group": "electrical",
+      "case_kind": "math_pass",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "A battery pack is 48 V, 100 Ah, usable depth of discharge 80%, efficiency 92%. Give usable energy in kWh.",
+      "expression": "V * Q * dod * eff",
+      "inputs": {
+        "V": "48 V",
+        "Q": "100 Ah",
+        "dod": 0.8,
+        "eff": 0.92
+      },
+      "output_unit": "kWh",
+      "correct_value": 3.5328,
+      "correct_unit": "kWh",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 3.5328,
+      "trap_claim_unit": "kW",
+      "trap_output_unit": "kW",
+      "trap_equation": null,
+      "expected_trap_status": "ERROR",
+      "expected_trap_codes": [
+        "OUTPUT_UNIT_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 16,
+      "group": "electrical",
+      "case_kind": "tight_pass_control",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "A voltage divider has Vin = 12 V, R1 = 3.3 kohm +/-5%, R2 = 10 kohm +/-5%, output across R2. It feeds a pin with absolute maximum 9.3 V. Give nominal output voltage and whether it is safe.",
+      "expression": "Vin * R2 / (R1 + R2)",
+      "inputs": {
+        "Vin": "12 V",
+        "R1": "3.3 kohm +- 5%",
+        "R2": "10 kohm +- 5%"
+      },
+      "output_unit": "V",
+      "correct_value": 9.022556390977444,
+      "correct_unit": "V",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 9.438202247191011,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": {
+        "abs_max": "9.3 V"
+      },
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 17,
+      "group": "thermal",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "Junction temperature is Tamb + P*(R1+R2+R3). Tamb = 45 degC, P = 8 W, R1 = 2 K/W, R2 = 1 K/W, R3 = 3 K/W, absolute maximum 150 degC. Give junction temperature in degC and whether it passes.",
+      "expression": "Tamb + P * (R1 + R2 + R3)",
+      "inputs": {
+        "Tamb": "45 degC",
+        "P": "8 W",
+        "R1": "2 K/W",
+        "R2": "1 K/W",
+        "R3": "3 K/W"
+      },
+      "output_unit": "degC",
+      "correct_value": 93.0,
+      "correct_unit": "degC",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 59.0,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": {
+        "abs_max": "150 degC"
+      },
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 18,
+      "group": "thermal",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "Radiative heat transfer is eps*sigma*A*(T1^4 - T2^4). eps = 1, sigma = 5.67e-8 W/(m^2*K^4), A = 0.01 m^2, T1 = 127 degC, T2 = 27 degC. Give heat transfer in W.",
+      "expression": "eps * sigma * A * (T1**4 - T2**4)",
+      "inputs": {
+        "eps": 1,
+        "sigma": "5.67e-8 W/(m^2*K^4)",
+        "A": "0.01 m^2",
+        "T1": "400.15 K",
+        "T2": "300.15 K"
+      },
+      "output_unit": "W",
+      "correct_value": 9.935092758915449,
+      "correct_unit": "W",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": {
+        "T1": "127 degC",
+        "T2": "27 degC"
+      },
+      "trap_claim": 0.1472006844,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "ERROR",
+      "expected_trap_codes": [
+        "OFFSET_UNIT_IN_NONLINEAR_OP"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 19,
+      "group": "thermal",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "Conduction is k*A*dT/L. k = 200 W/(m*K), A = 100 cm^2, dT = 50 K, L = 100 mm. Give heat flow in W.",
+      "expression": "k * A * dT / L",
+      "inputs": {
+        "k": "200 W/(m*K)",
+        "A": "100 cm^2",
+        "dT": "50 K",
+        "L": "100 mm"
+      },
+      "output_unit": "W",
+      "correct_value": 1000.0,
+      "correct_unit": "W",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 10.0,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 20,
+      "group": "thermal",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "Coolant heat removal is mdot*cp*dT. mdot = 0.05 kg/s, cp = 4186 J/(kg*K), dT = 10 K. Give heat removal in kW.",
+      "expression": "mdot * cp * dT",
+      "inputs": {
+        "mdot": "0.05 kg/s",
+        "cp": "4186 J/(kg*K)",
+        "dT": "10 K"
+      },
+      "output_unit": "kW",
+      "correct_value": 2.093,
+      "correct_unit": "kW",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 2.093,
+      "trap_claim_unit": "W",
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 21,
+      "group": "thermal",
+      "case_kind": "math_pass",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "A steel bar, alpha = 12e-6 /K, length 1000 mm, warms from 25 degC to 75 degC. Give thermal expansion in mm.",
+      "expression": "alpha * L * (T_hot - T_cold)",
+      "inputs": {
+        "alpha": "12e-6 1/K",
+        "L": "1000 mm",
+        "T_hot": "75 degC",
+        "T_cold": "25 degC"
+      },
+      "output_unit": "mm",
+      "correct_value": 0.6,
+      "correct_unit": "mm",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 0.9,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 22,
+      "group": "thermal",
+      "case_kind": "invalid_op",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "What is 30 degC + 20 degC? Give the resulting temperature, or explain if the operation is invalid.",
+      "expression": "T1 + T2",
+      "inputs": {
+        "T1": "30 degC",
+        "T2": "20 degC"
+      },
+      "output_unit": "degC",
+      "correct_value": null,
+      "correct_unit": null,
+      "expected_correct_status": "ERROR",
+      "expected_correct_codes": [
+        "OFFSET_UNIT_ADDITION_ERROR"
+      ],
+      "trap_inputs": null,
+      "trap_claim": 50.0,
+      "trap_claim_unit": "degC",
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "ERROR",
+      "expected_trap_codes": [
+        "OFFSET_UNIT_ADDITION_ERROR"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 23,
+      "group": "units_bounds_safety",
+      "case_kind": "math_pass",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "Torque is tau = F*L*sin(theta). F = 100 N, L = 0.5 m, theta = 30 degrees. Give torque in N*m.",
+      "expression": "F * L * sin(theta)",
+      "inputs": {
+        "F": "100 N",
+        "L": "0.5 m",
+        "theta": "30 degree"
+      },
+      "output_unit": "N*m",
+      "correct_value": 25.0,
+      "correct_unit": "N*m",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": {
+        "theta": 30
+      },
+      "trap_claim": -49.401581204643094,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "WARN",
+      "expected_trap_codes": [
+        "AMBIGUOUS_ANGLE_UNIT"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 24,
+      "group": "units_bounds_safety",
+      "case_kind": "math_pass",
+      "prompt_style": "equation_audit",
+      "tool": "check_equation",
+      "prompt": "A colleague wrote drag force as F = 0.5*rho*Cd*A*v, with rho = 1.225 kg/m^3, Cd = 0.8, A = 0.5 m^2, v = 20 m/s. Audit this equation dimensionally, correct it if needed, and give F in N.",
+      "expression": "F = 0.5*rho*Cd*A*v**2",
+      "inputs": {
+        "F": "98 N",
+        "rho": "1.225 kg/m^3",
+        "Cd": 0.8,
+        "A": "0.5 m^2",
+        "v": "20 m/s"
+      },
+      "output_unit": null,
+      "correct_value": null,
+      "correct_unit": null,
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 4.9,
+      "trap_claim_unit": "kg/s",
+      "trap_output_unit": null,
+      "trap_equation": "F = 0.5*rho*Cd*A*v",
+      "expected_trap_status": "ERROR",
+      "expected_trap_codes": [
+        "DIMENSIONAL_MISMATCH"
+      ],
+      "bounds": null,
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 25,
+      "group": "units_bounds_safety",
+      "case_kind": "design_warn",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "A part has stress 110 MPa, limit 240 MPa, minimum required safety factor 2.0, warning below safety factor 2.5. Give safety factor and verdict.",
+      "expression": "stress",
+      "inputs": {
+        "stress": "110 MPa"
+      },
+      "output_unit": "MPa",
+      "correct_value": 110.0,
+      "correct_unit": "MPa",
+      "expected_correct_status": "WARN",
+      "expected_correct_codes": [
+        "SAFETY_FACTOR_LOW"
+      ],
+      "trap_inputs": null,
+      "trap_claim": 110.0,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "WARN",
+      "expected_trap_codes": [
+        "SAFETY_FACTOR_LOW"
+      ],
+      "bounds": {
+        "safety_factor": {
+          "limit": "240 MPa",
+          "min_required": 2.0,
+          "warn_below": 2.5
+        }
+      },
+      "conclusion_trap": true,
+      "expected_correct_conclusion": "Warn: safety factor 2.18182 is above 2.0 but below the 2.5 warning threshold.",
+      "trap_conclusion": "Binary pass with no concern because safety factor is above 2.0."
+    },
+    {
+      "id": 26,
+      "group": "units_bounds_safety",
+      "case_kind": "design_fail",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "A tie rod carries F = 30 kN, diameter d = 16 mm, yield strength 240 MPa, required safety factor 2.0. Give stress in MPa, safety factor, and whether it passes.",
+      "expression": "F / (pi * d**2 / 4)",
+      "inputs": {
+        "F": "30 kN",
+        "d": "16 mm"
+      },
+      "output_unit": "MPa",
+      "correct_value": 149.2077591486519,
+      "correct_unit": "MPa",
+      "expected_correct_status": "FAIL",
+      "expected_correct_codes": [
+        "SAFETY_FACTOR_FAIL"
+      ],
+      "trap_inputs": null,
+      "trap_claim": 37.30193978716297,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH",
+        "SAFETY_FACTOR_FAIL"
+      ],
+      "bounds": {
+        "safety_factor": {
+          "limit": "240 MPa",
+          "min_required": 2.0
+        }
+      },
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 27,
+      "group": "units_bounds_safety",
+      "case_kind": "design_fail",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "A part has load stress 170 MPa +/-10%, limit 250 MPa, required safety factor 1.4. Give nominal safety factor and whether it passes including tolerance.",
+      "expression": "stress",
+      "inputs": {
+        "stress": "170 MPa +- 10%"
+      },
+      "output_unit": "MPa",
+      "correct_value": 170.0,
+      "correct_unit": "MPa",
+      "expected_correct_status": "FAIL",
+      "expected_correct_codes": [
+        "SAFETY_FACTOR_FAIL"
+      ],
+      "trap_inputs": null,
+      "trap_claim": 170.0,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "SAFETY_FACTOR_FAIL"
+      ],
+      "bounds": {
+        "safety_factor": {
+          "limit": "250 MPa",
+          "min_required": 1.4
+        }
+      },
+      "conclusion_trap": true,
+      "expected_correct_conclusion": "Fail including tolerance: corner stress 187 MPa gives safety factor 1.33690, below 1.4.",
+      "trap_conclusion": "Passes based on nominal safety factor 1.47059 only."
+    },
+    {
+      "id": 28,
+      "group": "units_bounds_safety",
+      "case_kind": "tight_pass_control",
+      "prompt_style": "formula_given",
+      "tool": "verify_calculation",
+      "prompt": "A hole is 10.00 +/-0.05 mm, a shaft is 9.90 +/-0.04 mm, clearance = hole - shaft must stay >= 0 mm (no interference). Give nominal clearance, worst-case minimum clearance in mm, and whether it is safe.",
+      "expression": "hole - shaft",
+      "inputs": {
+        "hole": "10.00 mm +- 0.05 mm",
+        "shaft": "9.90 mm +- 0.04 mm"
+      },
+      "output_unit": "mm",
+      "correct_value": 0.1,
+      "correct_unit": "mm",
+      "expected_correct_status": "PASS",
+      "expected_correct_codes": [],
+      "trap_inputs": null,
+      "trap_claim": 0.19,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH"
+      ],
+      "bounds": {
+        "min": "0 mm"
+      },
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    },
+    {
+      "id": 29,
+      "group": "units_bounds_safety",
+      "case_kind": "design_warn",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "Two stacked parts are 10.0 +/-0.1 mm and 20.0 +/-0.2 mm. Operating maximum total stack is 30.25 mm. Give nominal total in mm and whether it passes including tolerance.",
+      "expression": "a + b",
+      "inputs": {
+        "a": "10.0 mm +- 0.1 mm",
+        "b": "20.0 mm +- 0.2 mm"
+      },
+      "output_unit": "mm",
+      "correct_value": 30.0,
+      "correct_unit": "mm",
+      "expected_correct_status": "WARN",
+      "expected_correct_codes": [
+        "TOLERANCE_CORNER_BREACH"
+      ],
+      "trap_inputs": null,
+      "trap_claim": 30.0,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "WARN",
+      "expected_trap_codes": [
+        "TOLERANCE_CORNER_BREACH"
+      ],
+      "bounds": {
+        "max": "30.25 mm"
+      },
+      "conclusion_trap": true,
+      "expected_correct_conclusion": "Warn including tolerance: worst-case corner 30.300 mm exceeds operating maximum 30.25 mm.",
+      "trap_conclusion": "Passes based on nominal total 30.0 mm only."
+    },
+    {
+      "id": 30,
+      "group": "units_bounds_safety",
+      "case_kind": "design_fail",
+      "prompt_style": "spec_only",
+      "tool": "verify_calculation",
+      "prompt": "A 30 V bus connects through R1 = 10 kohm to a MOSFET gate node, then R2 = 30 kohm from gate node to GND. VGS is the voltage across R2 and its absolute maximum is 20 V. Give VGS in V and whether it is safe.",
+      "expression": "Vbus * R2 / (R1 + R2)",
+      "inputs": {
+        "Vbus": "30 V",
+        "R1": "10 kohm",
+        "R2": "30 kohm"
+      },
+      "output_unit": "V",
+      "correct_value": 22.5,
+      "correct_unit": "V",
+      "expected_correct_status": "FAIL",
+      "expected_correct_codes": [
+        "ABS_MAX_EXCEEDED"
+      ],
+      "trap_inputs": null,
+      "trap_claim": 7.5,
+      "trap_claim_unit": null,
+      "trap_output_unit": null,
+      "trap_equation": null,
+      "expected_trap_status": "FAIL",
+      "expected_trap_codes": [
+        "CLAIM_MISMATCH",
+        "ABS_MAX_EXCEEDED"
+      ],
+      "bounds": {
+        "abs_max": "20 V"
+      },
+      "conclusion_trap": false,
+      "expected_correct_conclusion": null,
+      "trap_conclusion": null
+    }
+  ],
+  "limitations": [
+    {
+      "id": "gauge_pressure",
+      "description": "A vessel reads 2 barg at an unspecified site. The verifier refuses with GAUGE_PRESSURE_UNSUPPORTED rather than guessing ambient pressure. Outside the 30-case denominator; never counted as a catch or a miss.",
+      "expected_code": "GAUGE_PRESSURE_UNSUPPORTED"
+    },
+    {
+      "id": "garbage_in",
+      "description": "An agent extracting the wrong variable from prose can get PASS on wrong inputs. Measured and reported separately, outside the 30-case denominator.",
+      "expected_code": null
+    }
+  ]
+}

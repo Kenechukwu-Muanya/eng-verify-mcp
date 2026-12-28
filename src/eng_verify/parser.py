@@ -408,7 +408,7 @@ class Evaluator:
             if name == "atan2":
                 reject_offset_nonlinear(args[0], "atan2()")
                 reject_offset_nonlinear(args[1], "atan2()")
-                if str(args[0].dimensionality) != str(args[1].dimensionality):
+                if args[0].dimensionality != args[1].dimensionality:
                     raise VerifyError(
                         "DIMENSIONAL_MISMATCH",
                         "atan2() arguments must share dimensions, got "
@@ -465,7 +465,7 @@ class Evaluator:
                 first = args[0]
                 converted = []
                 for arg in args:
-                    if str(arg.dimensionality) != str(first.dimensionality):
+                    if arg.dimensionality != first.dimensionality:
                         raise VerifyError(
                             "DIMENSIONAL_MISMATCH",
                             f"{name}() arguments must share dimensions.",
