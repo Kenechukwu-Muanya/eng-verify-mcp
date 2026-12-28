@@ -18,6 +18,7 @@ import multiprocessing
 import queue as queue_module
 import signal
 import threading
+import time
 from contextlib import contextmanager
 
 import sympy as sp
@@ -27,6 +28,9 @@ from .parser import CONSTANTS, check_power_magnitude
 
 MAX_POLYNOMIAL_DEGREE = 100
 SOLVE_TIMEOUT_SECONDS = 5.0
+# Spawn cold start (interpreter + SymPy import) is not solving; on Windows
+# it can exceed a short solve deadline, so readiness gets its own budget.
+WORKER_STARTUP_TIMEOUT_SECONDS = 30.0
 
 _FUNCTIONS = {
     "sin": sp.sin,
@@ -205,6 +209,7 @@ def _solve_worker(lhs_tree, rhs_tree, solve_for, substitutions, queue):
         name: sp.Symbol(name, real=True)
         for name in {solve_for, *substitutions}
     }
+    queue.put(("ready",))
     try:
         lhs = build_symbolic(lhs_tree, symbols)
         rhs = build_symbolic(rhs_tree, symbols)
@@ -219,7 +224,33 @@ def _solve_worker(lhs_tree, rhs_tree, solve_for, substitutions, queue):
         queue.put(("error", "SYMBOLIC_SOLVE_FAILED", str(exc), ""))
 
 
-def _solve_in_worker(lhs_tree, rhs_tree, solve_for, substitutions):
+def _queue_get(queue, process, timeout):
+    # A dead worker will never put a payload; fail fast instead of
+    # waiting out the startup budget for a crash.
+    deadline = time.monotonic() + timeout
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise queue_module.Empty
+        try:
+            return queue.get(timeout=min(remaining, 0.1))
+        except queue_module.Empty:
+            if not process.is_alive():
+                try:
+                    # Payload can lag process exit in the pipe buffer.
+                    return queue.get(timeout=0.5)
+                except queue_module.Empty:
+                    pass
+                raise VerifyError(
+                    "SYMBOLIC_SOLVE_FAILED",
+                    f"Symbolic worker exited with code {process.exitcode} "
+                    "before returning a result.",
+                    "Retry; if it persists, simplify the equation.",
+                ) from None
+
+
+def _solve_in_worker(lhs_tree, rhs_tree, solve_for, substitutions,
+                     timeout=SOLVE_TIMEOUT_SECONDS):
     # SIGALRM does not exist on Windows and only fires on the main thread,
     # so elsewhere a spawned worker gives a hard, terminable deadline.
     # Read the queue before joining: joining first deadlocks when a large
@@ -234,7 +265,13 @@ def _solve_in_worker(lhs_tree, rhs_tree, solve_for, substitutions):
     process.start()
     try:
         try:
-            payload = queue.get(timeout=SOLVE_TIMEOUT_SECONDS)
+            # Deadline starts at readiness, not process start, so spawn
+            # cold start cannot consume the solve budget on Windows.
+            ready = _queue_get(queue, process, WORKER_STARTUP_TIMEOUT_SECONDS)
+            if ready[0] != "ready":
+                payload = ready
+            else:
+                payload = _queue_get(queue, process, timeout)
         except queue_module.Empty:
             process.terminate()
             process.join(1.0)
@@ -243,7 +280,7 @@ def _solve_in_worker(lhs_tree, rhs_tree, solve_for, substitutions):
                 process.join()
             raise VerifyError(
                 "SYMBOLIC_TIMEOUT",
-                f"Symbolic solving exceeded {SOLVE_TIMEOUT_SECONDS:g} seconds "
+                f"Symbolic solving exceeded {timeout:g} seconds "
                 "and was stopped.",
                 "Simplify the equation or supply more variables numerically.",
             ) from None
@@ -269,7 +306,8 @@ def solve_symbolically(lhs_tree, rhs_tree, solve_for: str, substitutions: dict):
         and threading.current_thread() is threading.main_thread()
     )
     if not can_alarm:
-        return _solve_in_worker(lhs_tree, rhs_tree, solve_for, substitutions)
+        return _solve_in_worker(lhs_tree, rhs_tree, solve_for, substitutions,
+                                timeout=SOLVE_TIMEOUT_SECONDS)
     # Pre-seed so a variable named 'e' or 'pi' is not shadowed by constants.
     symbols: dict[str, sp.Symbol] = {
         name: sp.Symbol(name, real=True)
