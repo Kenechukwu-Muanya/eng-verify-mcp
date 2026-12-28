@@ -59,7 +59,9 @@ def _validation_error(exc: ValidationError, extra: dict | None = None) -> dict:
         VerifyError(
             "INVALID_REQUEST",
             f"Request validation failed: {messages}.",
-            "Check field names and types against the tool schema.",
+            "Check field names and types against the tool schema. "
+            "Valid bounds keys: min, max, typical, abs_min, abs_max, "
+            "derating_factor, safety_factor.",
         ),
         extra,
     )
@@ -676,6 +678,7 @@ def check_equation(
                 try:
                     shown = si_q.to(target_unit)
                 except (DimensionalityError, OffsetUnitCalculusError) as exc:
+                    base_payload["dimensionally_consistent"] = False
                     raise VerifyError(
                         "OUTPUT_UNIT_MISMATCH",
                         f"Solved {unknown} has dimensions "

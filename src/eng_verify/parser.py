@@ -120,12 +120,7 @@ def parse_expression(expression: str) -> ast.Expression:
             "Expressions containing '__' are rejected.",
             "Use plain variable names, numbers, + - * / ** and whitelisted functions.",
         )
-    if "^" in expression:
-        raise VerifyError(
-            "FORBIDDEN_SYNTAX",
-            "The '^' operator is not exponentiation here.",
-            "Use '**' for powers, for example d**2 instead of d^2.",
-        )
+    expression = expression.replace("^", "**")
     try:
         tree = ast.parse(expression, mode="eval")
     except SyntaxError as exc:
