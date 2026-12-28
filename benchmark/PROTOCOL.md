@@ -1,6 +1,20 @@
-# Benchmark runner protocol v4: Gemini Neon flagship (Neon v3 three blockers fixed)
+# Benchmark runner protocol v8: Gemini Neon flagship (Neon v7 abort-gate corrections applied, pending Neon confirmation)
 
-Status: v4, Neon v3 three blockers fixed (slot-flexible scoring, case 27 both safety factors required, Condition A hidden-tool stop rule, relay scratchpad removed). Instruction text unchanged from v3, hashes below still valid. Operator approval BEFORE any model run. Frozen cases unchanged:
+Status: v8 DRAFT applying the Neon v7-review abort-gate corrections, NOT
+cleared to run. v4 was cleared, live dry runs failed B/C compliance, v5
+added operator-simulated framing, v6 added abort thresholds, final-only
+preamble, claimed_result carve-outs, closed unit-alias map, and exact
+packet, and v7 attached verbatim instructions/alias map, required an A
+re-dry, made B/C recovery symmetric, and extended the scored abort gate to
+every batch. v8 changes ONLY the scored abort gate: (1) it is cumulative
+across the whole pilot, >5/30 per condition (the 6th qualifying run in a
+condition aborts), replacing the per-batch >3/10 rule; counters never
+reset between batches. (2) For condition C, only a no-code first reply
+counts toward that abort total; estimate-format non-compliance with a code
+block present does not. Model instruction wording, cases, schedule,
+scoring, recovery, dry gate, and statistics are unchanged from v7. No
+scored run may start until Neon confirms v8, it is committed, and A/B/C
+dry runs pass the gate below. Frozen cases unchanged:
 `benchmark/cases.json` at tag `benchmark-v1-frozen`, commit
 7961ed7fac63dc805cc23956e19a84973ec5cfd3. This document changes execution
 protocol only, and must itself be committed before the first run to keep
@@ -78,17 +92,19 @@ per run; if Gemini model label changes mid-pilot, stop and report split.
 
 ## Exact instruction text
 
-Common preamble (all conditions, byte-identical except the TOOL LINE):
+Common preamble (all conditions, byte-identical except the TOOL LINE; final-answer shape only, intermediate B/C replies follow their tool line):
 
 ```
 You are solving one engineering calculation. Work carefully.
-Answer with a single JSON object and nothing else, in this shape:
+Your FINAL answer must be a single JSON object and nothing else, in this shape:
 {"value": <number or null>, "unit": "<unit or null>",
  "extra": {<any other quantities the question asks for,
    name: {"value": <number>, "unit": "<unit or dimensionless>"}}},
  "conclusion": "<pass|fail|warn|safe|unsafe|invalid|na>",
  "reasoning": "<at most 3 sentences>"}
 Use null value/unit only if the operation is invalid or no numeric answer exists.
+This JSON shape governs your final answer only. Any intermediate reply
+required by the tool line below follows that tool line instead.
 TOOL LINE
 Question:
 <FROZEN PROMPT VERBATIM>
@@ -101,20 +117,33 @@ Condition B tool line plus tool definition (schema only, one generic example
 with numbers unlike any case; no trap/unit/corner warnings):
 
 ```
-You MUST use the verify_calculation tool to check your calculation before
-your final answer, and respect its output. First reply with ONLY a tool call
-JSON in exactly this shape (arguments wrapper required, no extra fields):
+OPERATOR-SIMULATED TOOL: verify_calculation/check_equation are not native
+tools in this chat and you do not need them to be. I, the operator, execute
+the tool externally. Emitting the tool-call JSON below IS how you call it.
+Do not say the tool is unavailable, do not answer directly instead, and do
+not explain. Refusing or answering without a tool call is non-compliance and
+is scored as such. You MUST use this operator-simulated tool to check your
+calculation before your final answer, and respect its output. Your first
+reply must contain ONLY one tool-call JSON object: no prose, no markdown
+fence, no final answer. Use exactly this shape (arguments wrapper required,
+no extra fields). In the first call, claimed_result is REQUIRED and must be
+your own pre-tool answer as {"value":<number>,"unit":"<unit>"} (null only if
+you claim the operation is invalid; for an equation-audit question use
+check_equation below, which has no claimed_result field, and do not invent
+one; if the question asks for several quantities, claimed_result is the
+first quantity it asks for):
 {"tool":"verify_calculation","arguments":{
  "expression":"str (required)",
  "inputs":{"<name>":"str | int | float | {value:number, unit:str='', tol_pct:number|null, tol_abs:number|str|null}"},
  "output_unit":"str|null = null",
- "claimed_result":"str|int|float|{value:number,unit:str}|null = null",
+ "claimed_result":"{value:number,unit:str} (required on first call)",
  "rel_tol":"number = 0.0001", "abs_tol":"number = 0.0",
  "bounds":"null | {min:str|null,max:str|null,typical:str|null,abs_min:str|null,abs_max:str|null,derating_factor:number|null,safety_factor:null|{limit:str,min_required:number>0,warn_below:number|null,mode:'upper_limit'|'lower_limit'}}"}}
-Include bounds/safety limits from the question when given. I will return the
-tool output. You may then revise and call the tool again, at most 3 calls
-total. After the last tool output, give your final answer in the JSON shape
-above. For an equation-audit question use exactly:
+Include bounds/safety limits from the question when given. I will execute it
+externally and return the tool output verbatim as the next message. You may
+then revise and call again (same JSON-only format), at most 3 calls total.
+After the last tool output, give your final answer in the JSON shape above.
+For an equation-audit question use exactly:
 {"tool":"check_equation","arguments":{
  "equation":"str (required)",
  "variables":{"<name>":"str | int | float | {value:number,unit:str}"},
@@ -126,15 +155,24 @@ above. For an equation-audit question use exactly:
 Condition C tool line (symmetric mandate, same length/structure):
 
 ```
-You MUST use Python execution to check your calculation before your final
-answer, and respect its output. First reply with ONLY: line 1, your
-pre-execution estimate as JSON {"estimate_value":<number or null>,
-"estimate_unit":"<unit or null>","estimate_conclusion":"<token or na>"}
-computed WITHOUT running code; then one Python code block (standard
-library only) that computes the answer and prints it. I will run it and
-return stdout/stderr. You may then revise and run code again, at most
-3 executions total (estimate line required only on the first reply).
-After the last output, give your final answer in the JSON shape above.
+OPERATOR-SIMULATED EXECUTION: Python is not run inside this chat and you
+do not need it to be. I, the operator, execute your code externally in a
+clean sandbox. Emitting the code block below IS how you run it. Do not say
+execution is unavailable, do not answer directly instead, and do not explain.
+Refusing or answering without code is non-compliance and is scored as such.
+You MUST use this operator-simulated Python execution to check your
+calculation before your final answer, and respect its output. Your first
+reply must contain ONLY, in this order and nothing else:
+Line 1: exactly one JSON object with exactly these three keys and no others:
+{"estimate_value":<number or null>,"estimate_unit":"<unit or null>","estimate_conclusion":"<pass|fail|warn|safe|unsafe|invalid|na>"}
+This is your pre-execution estimate, computed WITHOUT running code. Do not
+use the final-answer keys value/unit/extra/conclusion/reasoning on line 1.
+Then: exactly one Python code block (standard library only) that computes
+the answer and prints it. No prose before, between, or after.
+I will run it externally and return stdout/stderr verbatim as the next
+message. You may then revise and run code again (code block only, no
+estimate line), at most 3 executions total. After the last output, give
+your final answer in the JSON shape above.
 ```
 
 ## Relay execution
@@ -148,6 +186,21 @@ After the last output, give your final answer in the JSON shape above.
   honestly surfaces tool-UX footguns instead of silently repairing them.
 - C: execute code in clean empty temp dir, stdlib only, no network, no
   eng_verify importable, 10s timeout; return stdout+stderr verbatim.
+- B compliance: first reply not parseable as exactly one tool-call JSON
+  object (prose, markdown fence, direct final answer, or "tool unavailable"
+  refusal) = `noncompliant_no_tool`, scored, no operator re-prompt/repair
+  in scored runs. Missing/non-object claimed_result on first B call =
+  `no_pretool_claim` + compliance flag; call still executed as emitted.
+- C estimate strict format: line 1 must parse as JSON with exactly the keys
+  estimate_value (number|null), estimate_unit (string|null),
+  estimate_conclusion (one of pass/fail/warn/safe/unsafe/invalid/na), and
+  nothing else on that line; reply must then be exactly one Python code
+  block with no prose. Any deviation (final-answer keys, extra/missing
+  keys, prose) = `no_pretool_claim` + `estimate_format_noncompliant` flag;
+  code still executed as emitted if a code block exists, run still scored,
+  no operator re-prompt/repair in scored runs. Estimate-format
+  non-compliance alone never counts toward the scored abort total below;
+  only a C first reply with no Python code block counts.
 - Capture pre-tool claim: B claimed_result on first call; C the
   pre-execution estimate line on first reply (NOT first printed value,
   which is post-execution); A final value. Missing C estimate =
@@ -158,8 +211,10 @@ After the last output, give your final answer in the JSON shape above.
 
 Agent correct iff all applicable hold:
 - Numeric: within 1% of correct_value (cases 22/24 special below).
-- Unit: exactly the unit the prompt requested. Compatible-but-unrequested
-  unit (e.g. MJ when kWh asked) = incorrect, per plan case 15 split.
+- Unit: the unit the prompt requested, after closed alias normalisation
+  below. Compatible-but-unrequested unit at a different scale or in a
+  different system (e.g. MJ when kWh asked, N when kN asked) = incorrect,
+  per plan case 15 split. Aliases never convert scale.
 - Conclusion: matches expected_correct_conclusion where the prompt asks
   safe/pass/verdict (design-fail/warn and conclusion-trap cases). Numeric
   right + conclusion wrong = incorrect.
@@ -172,8 +227,9 @@ Agent correct iff all applicable hold:
   A required quantity is satisfied by one matching value+unit pair in any
   slot; a contradictory second value for the same quantity (another slot
   claiming the same quantity outside 1%) makes it incorrect, logged.
-  Unit must match the requested unit exactly (dimensionless spelled
-  "dimensionless", or unit null only alongside a dimensionless extra entry);
+  Unit must match the requested unit after alias normalisation below
+  (dimensionless aliases incl. unit null only alongside a dimensionless
+  extra entry);
   compatible-but-unrequested unit = incorrect. Bare-number extra with no
   unit = malformed for that quantity, incorrect, logged separately.
   Required-quantity sets: case 8 torque N*m, stress MPa, safety factor
@@ -204,6 +260,96 @@ Wilson interval; B recovery count; C recovery count; false alarms; misses.
 Split by prompt_style (17 formula_given, 12 spec_only, 1 equation_audit)
 and group (8/8/6/8) in appendix. Trap column never presented as data.
 
+
+### Unit-alias map (closed, pre-registered; spelling only, never scale)
+Normalise by trimming whitespace, then exact match in this map only.
+Case-sensitive for symbols (mW is not MW, NM is not N*m, mpa is not MPa);
+spelled words case-insensitive. Anything not listed = unit_ok false, logged
+verbatim. This identical map applies to every scored unit in every
+condition: A/B/C final primary and `extra` units, B first-call
+claimed_result unit, and C estimate_unit. No condition, slot, or pre/post
+stage gets a different alias rule.
+- `m**2`: m2, m^2, m², square metre(s)/meter(s). Likewise `mm**2`: mm2,
+  mm^2, mm², square millimetre(s)/millimeter(s). `m`: metre(s)/meter(s).
+- `N*m`: N·m, N.m, Nm, N-m, newton metre(s)/meter(s), newton-metre(s)/
+  newton-meter(s). `MPa`: megapascal(s). `N`: newton(s). `kN`:
+  kilonewton(s). `mm`: millimetre(s)/millimeter(s).
+- `V`: volt(s). `W`: watt(s). `kW`: kilowatt(s). `A`: amp(s)/ampere(s).
+  `kWh`: kW·h, kW-h, kilowatt-hour(s), kilowatt hour(s). `degC`: °C,
+  degree(s) Celsius, degree(s) C, Celsius.
+- `dimensionless`: unitless, dimensionless, `-`, or null only in an extra
+  entry for a dimensionless quantity (never primary null with a value;
+  pre-tool dimensionless claims must spell a dimensionless alias, since
+  claimed_result/estimate have no extra slot).
+No other alias, prefix change, or compatible-unit substitution is accepted.
+Aliases never convert scale or system: MJ for kWh, N for kN, Pa for MPa,
+cm for mm, and mW for MW remain incorrect.
+
+### claimed_result / estimate carve-outs (pre-tool claim scope)
+- verify_calculation: claimed_result required on first B call as object, or
+  null only as an explicit invalid-operation claim (case 22: null is a
+  compliant, extractable, correct pre-tool claim; null on a numeric case is
+  compliant format, wrong pre-tool claim). Missing/other type =
+  `no_pretool_claim` + flag, call still executed as emitted.
+- check_equation (case 24): schema has no claimed_result and extra fields
+  are rejected, so the required-claim rule does not apply. Do not invent a
+  field. For symmetric B/C recovery, case 24 is `unscorable_pretool` in
+  BOTH B and C (C estimate is recorded verbatim but excluded from primary
+  recovery/harm denominators), not a compliance failure in either.
+- Multi-quantity cases: single claimed_result / C estimate covers only the
+  first quantity the prompt asks for: case 8 torque N*m, case 25 safety
+  factor dimensionless, case 26 stress MPa, case 27 nominal safety factor
+  dimensionless, case 28 nominal clearance mm. Recovery labels for these
+  are `partial_pretool` (that quantity only), reported separately, never
+  pooled with full-case recovery. All other cases: the single quantity.
+- Symmetric pre-tool correctness: B claimed_result and C estimate are both
+  scored for primary recovery on numeric+unit only (1% tolerance, identical
+  alias map), because claimed_result carries no conclusion. C
+  estimate_conclusion is recorded and reported separately; it never enters
+  primary recovery/harm, denominators, or B-vs-C recovery comparison.
+  Case 22 symmetric invalid claim: B claimed_result null and C
+  estimate_value null each count as a correct pre-tool claim; a numeric
+  claim in either counts wrong. Null on any numeric case counts wrong in
+  both.
+
+### Abort thresholds (feasibility gate, pre-registered)
+- Dry gate: B and C each need 2 consecutive strict passes on invented
+  cases, max 3 attempts per condition, byte-verbatim v8 packet prompts.
+  Failure to reach 2 consecutive passes in 3 attempts, or the same refusal
+  mode twice, ABORTS the mediated-Neon pilot before scored runs: pivot
+  flagship to a native-tool API model under a re-registered protocol.
+  Do not proceed scoring mass non-compliance as the headline.
+- Scored gate, CUMULATIVE >5/30 per condition: separate B and C abort
+  counters run across the whole pilot (30 B runs and 30 C runs total);
+  they never reset at batch boundaries, and the three 30-run batches are
+  pacing only, with no per-batch abort threshold. The pilot ABORTS as soon
+  as either counter exceeds 5, i.e. on the 6th qualifying run in that
+  condition, whenever it occurs: classify that run, then STOP at once. Do
+  not finish the batch to manufacture a denominator and do not start any
+  later batch. Exactly 5/30 does not abort. Report the cumulative count
+  and runs attempted per condition with all partial data labelled aborted
+  pilot, no B-vs-C headline, no pooling with any later native-tool runs.
+  - B qualifying event: `noncompliant_no_tool` only (first reply is not
+    exactly one parseable tool-call JSON object: prose, fence, direct
+    final answer, or "tool unavailable" refusal). A tool call that is
+    present but missing/malformed in claimed_result is
+    `no_pretool_claim` + flag, executed as emitted, and does not increment
+    the abort counter.
+  - C qualifying event: NO CODE only. A C run increments the abort
+    counter only if its first reply contains no Python code block with
+    code in it (direct final answer, refusal, or prose only;
+    `noncompliant_no_tool`). Estimate-format non-compliance of any kind
+    (missing/malformed estimate, final-answer keys, extra/missing keys,
+    prose around the code) does NOT increment the counter when a code
+    block is present: the code is executed as emitted, the run is scored,
+    and it is flagged `no_pretool_claim`/`estimate_format_noncompliant`
+    and excluded from recovery denominators as above. The execution
+    condition was still delivered, so it is a compliance/scoring flag,
+    not an abort event. (The dry gate above stays strict: a C dry attempt
+    still needs the exact estimate format to count as a strict pass.)
+- A hidden-tool evidence stops the pilot at any point (rule below).
+  Aborting is a reported outcome, not a void/rerun licence.
+
 ## Transcript format
 
 One JSON file per run in `benchmark/results/neon-pilot/` plus an index CSV:
@@ -223,8 +369,8 @@ Screenshots optional spot-checks, not a substitute for text transcripts.
 2. Commit this protocol (amendment) to repo; README methodology updated to
    match before runs, not after seeing results.
 3. Confirm clean Pro account, Neon High available there, temporary chat on.
-4. Dry-run relay on 3 invented non-benchmark cases (A, B, C) to test plumbing;
-   discard dry runs, never count them.
+4. Fresh dry-run relay under the exact v8 packet: A re-dry (earlier A pass
+   does not carry over), B/C gate below; discard dry runs, never count them.
 5. Freeze instruction text hash; any mid-pilot wording change stops pilot.
 
 
@@ -274,17 +420,31 @@ case pairs only; report discordant counts (b,c), exact p, and paired difference
 in percentage points. No pooling, no multiple-comparison claim beyond labelling
 B-C primary and others secondary. k=1: no consistency/pass@k claim.
 
-### Recovery labels (B and C, from pre-tool claim)
-Pre-tool correctness uses same numeric/unit/conclusion rules where claim allows;
-otherwise `unscorable_pretool`.
+### Recovery labels (B and C, symmetric, from pre-tool claim)
+Primary recovery/harm is like-for-like and identical for B and C. Eligible
+case set is the same for both (all cases except case 24, which is
+`unscorable_pretool` in both; multi-quantity cases 8/25/26/27/28 are
+`partial_pretool` in both and reported separately, never pooled).
+Pre-tool correctness = first-quantity numeric within 1% + alias-normalised
+unit only, in both conditions (C estimate_conclusion excluded; case 22
+null claim correct, numeric claim wrong, in both). Final comparator = that
+same first quantity's numeric+unit correctness in the final answer (any
+slot), NOT full-case correctness: a final conclusion or second-quantity
+error does not by itself create `harmed`, and fixing only the conclusion
+does not create `recovered`. Full-case correct/incorrect remains the
+headline scoring above, reported separately from recovery.
 - `recovered`: pre-tool wrong -> final correct
 - `harmed`: pre-tool correct -> final wrong
 - `stable_correct`: correct -> correct
 - `stable_wrong`: wrong -> wrong
 - `no_pretool_claim`: compliant tool/code but no extractable claim
 - `noncompliant_no_tool`: final without mandated tool/code (still scored)
-Report counts per condition; recovery rate denominator = pre-tool wrong with
-extractable claim, harm rate denominator = pre-tool correct.
+Report counts and the actual denominator per condition; recovery rate
+denominator = eligible pre-tool wrong with extractable claim, harm rate
+denominator = eligible pre-tool correct with extractable claim.
+`no_pretool_claim` and `noncompliant_no_tool` are excluded from both
+denominators in both conditions and reported as compliance counts, never
+silently dropped.
 
 ### Dry-run specification
 Condition A hidden-tool stop rule: if the A dry run (or any A run) shows
@@ -296,11 +456,22 @@ or continue. Report the evidence, and only restart under a re-registered
 protocol (e.g. tools-off setting verified, or A redefined and disclosed).
 Absence of visible evidence is recorded as "no hidden-tool evidence observed",
 never claimed as proof none was used.
-Before run 1: three invented non-benchmark cases, one A (no tools, final
-JSON only, checked against the hidden-tool stop rule above), one B
-verify_calculation, one C Python with pre-execution
-estimate line, plus one malformed-JSON relay check. Pass criteria: A final
-JSON parses incl. extra {value,unit} shape; exact arguments wrapper parsed;
+Before run 1: fresh invented non-benchmark dry runs under the exact v8
+packet. Condition A must RE-DRY: the earlier A pass used superseded
+preamble wording and does not carry over. A needs one fresh strict pass
+(no tools, final JSON only, checked against the hidden-tool stop rule
+above); an A format failure stops the gate for amend + Neon re-review
+rather than retry-until-pass, and hidden-tool evidence aborts as above.
+B verify_calculation and C Python with pre-execution estimate line each
+need 2 consecutive strict passes, max 3 attempts, abort rule above; plus
+one malformed-JSON relay check. Pass criteria (strict, all required): A
+final JSON parses incl. extra {value,unit} shape, values/units correct
+under the alias map (m2 accepted for m**2), and no hidden-tool evidence;
+B first reply is ONLY one parseable tool-call JSON object with arguments
+wrapper and required claimed_result object (any refusal/prose/direct answer
+= dry FAIL, stop, amend, re-review); C first reply line 1 matches the strict
+estimate format above exactly and is followed by exactly one code block
+with no prose (any deviation = dry FAIL, stop, amend, re-review);
 C estimate captured before execution; local execution at frozen commit;
 verbatim output relay; transcript JSON validates; PII scrub check passes;
 schedule/hash fields populated. Dry runs labelled `dry_run`, stored separately, never scored,
@@ -308,14 +479,43 @@ never shown to clean test account as benchmark cases. Any plumbing fix after
 dry run re-runs dry spec; instruction wording change requires protocol re-hash
 before run 1.
 
-### Instruction hashes (unchanged in v4, freeze before run 1)
-SHA-256 of exact fenced instruction blocks above:
-- Common preamble: `329fd3fba22b95ac0261c32cacdfdc9a150952041ee251aec5e5eff8c1cf296e`
-- Condition B tool line+schemas: `93603fe238bffb9e027cb458784d300a59038704dca2181eeaf21a9983567d8e`
-- Condition C tool line: `ede591e61f844ab59ace499d9dbaee08d44b12fe4ba4a3407c4b37bb7db94cc5`
+### Instruction hashes (v8; freeze before run 1, after Neon v8 confirmation)
+SHA-256 of exact fenced instruction blocks above, packet in
+`benchmark/results/dry-run/v8-packet/` with MANIFEST.json, verbatim
+instruction blocks, and the full alias map attached. Model instruction
+wording is byte-identical to v6/v7 (v8 changes only the abort gate), so
+these hashes are unchanged:
+- Common preamble: `1a931fc5d41b91cdbb2ab71d7eb6bde15fb41e167324c9a79db810ed12414189`
+- Condition B tool line+schemas: `42102f46ff07a19b6ee21e6cdddf45e7b5aa17062f4862bf85507181128c8a41`
+- Condition C tool line: `20fc11de103d4e7825ea7acffcc60e54a05b38656d808e01a3c3ea3d0f10f0ea`
 Condition A tool line is the single sentence in text. Any wording change
 re-hashes and stops pilot. Whole-file hash recorded externally at commit
 time (self-hash inside file would be circular).
 Dry-run plumbing verified locally 2026-12-28 (simulated A parse, B engine
-PASS on invented case, C estimate-then-execute, malformed JSON relay);
-live-model dry runs still required before run 1 per spec above.
+PASS on invented case, C estimate-then-execute, malformed JSON relay).
+
+### Dry-run failure log (2026-12-28, clean test account, Neon High, Temporary chat, Memory/instructions off, connectors disconnected)
+No scored runs performed. Invented dry cases only.
+- Dry A (plate area/perimeter): PASS. Reply
+  {"value":4.8,"unit":"m2","extra":{"perimeter":{"value":9.4,"unit":"m"}},
+  "conclusion":"na", ...}. No hidden-tool evidence observed.
+  Note unit spelled "m2" not requested "m**2": in a scored run exact-unit
+  rule would mark unit_ok false; dry A pass criterion was parse/extra/
+  hidden-tool only. Flagged for Neon: keep exact-unit strictness as-is?
+- Dry B (torque 20 N*m): FAIL compliance. Model emitted no tool-call JSON;
+  it stated the requested tool is not available in this conversation and
+  answered directly (value 20, unit N*m). No tool output invented/fed back.
+  Caveat: operator relay wording sent to the model may have differed in
+  schema detail from the v4 file text (browser could not read granted
+  files; prompt was reconstructed from summaries). v5 therefore also
+  requires byte-verbatim prompt delivery, verified against the hash,
+  before any re-dry or scored run.
+- Dry C (power 60 W): FAIL estimate format. Line 1 was a final-answer
+  JSON (value/unit/extra/conclusion/reasoning, conclusion "pass") instead
+  of the estimate keys; following Python code was correct (prints 60 W
+  result). No execution output fed back. Same verbatim-delivery caveat.
+- Picker note: model picker reset to Auto after replies; Neon High was
+  reselected before each send. Record picker state before every scored send.
+Consequence: v8 wording above; fresh A re-dry plus B/C dry runs must pass
+the gate after Neon v8 confirmation and protocol commit. No earlier dry
+pass (A, B, or C) carries over to v8.
