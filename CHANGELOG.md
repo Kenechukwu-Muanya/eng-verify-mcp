@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2] - 2026-12-28
+
+- Accept `^` as exponentiation in expressions instead of rejecting it as bitwise XOR, fixing benchmark v1 tool friction.
+- Validation errors list valid bounds keys.
+- check_equation reports dimensional inconsistency when solved unit mismatches output_unit.
+- Publish benchmark v1 results and chart.
+
 ## [0.1.1] - 2026-12-28
 
 ### Fixed
