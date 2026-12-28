@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eng-verify-mcp"
+version = "0.1.0"
+description = "Deterministic engineering verifier: an atomic, unit-typed sign-off gate for AI agents"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Kaycee Muanya" },
+]
+keywords = [
+    "mcp",
+    "engineering",
+    "units",
+    "verification",
+    "pint",
+    "sympy",
+    "ai-agents",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "pydantic>=2",
+    "pint>=0.24",
+    "sympy>=1.12",
+    "mcp>=2,<3",
+]
+
+[project.urls]
+Homepage = "https://github.com/Kenechukwu-Muanya/eng-verify-mcp"
+Repository = "https://github.com/Kenechukwu-Muanya/eng-verify-mcp"
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[project.scripts]
+eng-verify-mcp = "eng_verify.server:main"
+eng-verify = "eng_verify.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eng_verify"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
