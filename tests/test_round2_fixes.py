@@ -232,7 +232,8 @@ def test_worker_thread_slow_solve_times_out_cleanly(monkeypatch):
 
     def run():
         outcome["result"] = check_equation(
-            "sin(x) + cos(x*2) + exp(x/3) + x**7 = 5", {}, solve_for="x"
+            # Genuinely slow solve; the old equation failed fast instead.
+            "exp(x) + x**7 = 0", {}, solve_for="x"
         )
 
     start = time.monotonic()

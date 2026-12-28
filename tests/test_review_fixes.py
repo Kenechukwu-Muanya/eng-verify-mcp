@@ -112,9 +112,30 @@ def test_symbolic_timeout_code_not_overwritten(monkeypatch):
         raise symbolic.VerifyError("SYMBOLIC_TIMEOUT", "timed out")
 
     monkeypatch.setattr(symbolic.sp, "solve", slow_solve)
-    result = check_equation("y = x + 1", {"y": "2"}, solve_for="x")
-    assert result["status"] == "ERROR"
-    assert "SYMBOLIC_TIMEOUT" in codes(result)
+    if hasattr(symbolic.signal, "SIGALRM"):
+        result = check_equation("y = x + 1", {"y": "2"}, solve_for="x")
+        assert result["status"] == "ERROR"
+        assert "SYMBOLIC_TIMEOUT" in codes(result)
+    else:
+        # No SIGALRM on Windows: solving runs in a spawned worker, so a
+        # monkeypatch cannot cross into it. Drive the worker entry point
+        # directly and assert the same invariant, that the timeout code
+        # survives the worker boundary instead of being overwritten.
+        from eng_verify.parser import parse_expression
+
+        payloads = []
+
+        class FakeQueue:
+            def put(self, payload):
+                payloads.append(payload)
+
+        symbolic._solve_worker(
+            parse_expression("y").body, parse_expression("x + 1").body,
+            "x", {"y": 2.0}, FakeQueue(),
+        )
+        assert payloads[0] == ("ready",)
+        assert payloads[1][0] == "error"
+        assert payloads[1][1] == "SYMBOLIC_TIMEOUT"
 
 
 # 3. check_equation offset and unit handling
