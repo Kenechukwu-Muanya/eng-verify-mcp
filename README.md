@@ -16,7 +16,7 @@ Target install, after this package is published to PyPI:
 uvx eng-verify-mcp
 ```
 
-That command is the intended zero-install path for MCP clients once publishing happens. It is not available yet, so do not rely on it today.
+That is the zero-install path for MCP clients. The package is published on PyPI as eng-verify-mcp.
 
 From source, for now:
 
@@ -35,7 +35,7 @@ Requirements: Python 3.11 or newer.
 
 ### MCP client configuration
 
-Generic MCP client example, including Claude Code style `mcpServers` configuration. This uses the target `uvx` command, so use it after publish. Before publish, replace the command with the installed `eng-verify-mcp` entry point from your source install.
+Generic MCP client example, including Claude Code style `mcpServers` configuration, using the published `uvx` command.
 
 ```json
 {
@@ -302,7 +302,6 @@ Future ideas, not promised and not in v0.1:
 - Richer tolerance models, including correlated tolerances and statistical stack-ups.
 - Named datasheet profiles so bounds, derating curves, and safety factors can be reused across checks.
 - Additional domains, such as fluids and rotational mechanics, once the core gate is proven.
-- A publish step to PyPI so the target `uvx eng-verify-mcp` install works for everyone.
 
 ## Development
 
