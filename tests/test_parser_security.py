@@ -115,13 +115,14 @@ def test_empty_expression_rejected():
 
 
 # ---------------------------------------------------------------------------
-# Caret operator: rejected with a hint pointing at **
+# Caret operator: accepted as power, benchmark v1 friction fix
 # ---------------------------------------------------------------------------
 
 
-def test_caret_operator_rejected_with_double_star_hint():
-    result = assert_rejected("x ^ 2")
-    assert "**" in diagnostic_text(result)
+def test_caret_operator_accepted_as_power():
+    result = verify_calculation("x ^ 2", INPUTS)
+    assert result["status"] == "PASS"
+    assert result["computed"]["value"] == 9.0
 
 
 # ---------------------------------------------------------------------------
