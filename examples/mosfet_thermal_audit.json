@@ -1,0 +1,18 @@
+{
+  "arguments": {
+    "bounds": {
+      "abs_max": "150 degC",
+      "max": "125 degC"
+    },
+    "expression": "T_amb + P * (Rjc + Rcs + Rsa)",
+    "inputs": {
+      "P": "18 W",
+      "Rcs": "0.5 K/W",
+      "Rjc": "1.2 K/W",
+      "Rsa": "4.5 K/W",
+      "T_amb": "45 degC"
+    },
+    "output_unit": "degC"
+  },
+  "tool": "verify_calculation"
+}
