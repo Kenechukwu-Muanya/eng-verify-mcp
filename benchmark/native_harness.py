@@ -50,7 +50,7 @@ def execute_tool(name, args):
     try:
         args={k:(json.loads(v) if k in {"inputs","bounds","variables"} and isinstance(v,str) else v) for k,v in args.items()}
         return TOOLS[name](**args)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         return {"status": "ERROR", "diagnostics": [{"code": "TOOL_ARGUMENT_ERROR", "message": str(exc)}]}
 
 
@@ -112,7 +112,7 @@ if __name__ == "__main__":
                 if (case["id"], condition) in done: continue
                 try:
                     result = run_case(case, condition, transport)
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001
                     result = {"case": case["id"], "condition": condition, "final": None, "error": str(exc), "tool_calls": []}
                 f.write(json.dumps(result) + "\n"); f.flush()
                 print(case["id"], condition, result["final"], flush=True)
