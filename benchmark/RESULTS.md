@@ -26,3 +26,11 @@ Single model family, k=1 pilot, mediated relay not native MCP, same model family
 ## Fixes queued for v0.1.2
 
 Accept `^` as power or return a retry-friendly diagnostic naming `**`, clearer bounds-unit guidance, clearer rpm/unit conversion handling, and error messages an agent can recover from without giving up.
+
+## Flash-Lite native harness
+
+Harness v1 JSON-string schema: A23 B23 C30.
+Harness v2 native schema clean rerun: A18 B27 C29.
+B losses: case8 non-JSON final, case10 omitted derating/unitless bounds, case29 wrong bounds/conclusion.
+C loss case29 tolerance conclusion.
+No accuracy over Python claim. Value is near-Python without arbitrary code execution plus deterministic receipts.
