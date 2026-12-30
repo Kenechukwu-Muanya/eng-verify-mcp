@@ -10,15 +10,15 @@ If the units do not line up, if a temperature offset is handled wrong, if the cl
 
 ### Install
 
-Target install, after this package is published to PyPI:
+Install:
 
 ```bash
 uvx eng-verify-mcp
 ```
 
-That is the zero-install path for MCP clients. The package is published on PyPI as eng-verify-mcp.
+Zero-install path for MCP clients. Published on PyPI as eng-verify-mcp.
 
-From source, for now:
+From source:
 
 ```bash
 # Clone this repository, then from the repository root:
@@ -184,6 +184,25 @@ With a datasheet or design bound attached, the same call also checks the result 
   }
 }
 ```
+
+## Benchmark: what changed when a cheap model got the gate
+
+30 frozen engineering traps (units, bounds, derating, tolerance), one run each
+condition, k=1. Full protocol, losses and limitations: `benchmark/RESULTS.md`.
+
+| Model | Alone | + eng-verify-mcp | + Python |
+|---|---:|---:|---:|
+| Gemini Flash-Lite (native harness v2) | 18/30 | **27/30** | 29/30 |
+| Gemini flagship (mediated relay) | 30/30 | 26/30 | 30/30 |
+
+Read that honestly. On the flagship there was no accuracy lift to claim: it was
+already at ceiling, and the verifier condition lost 4 cases to tool friction,
+not wrong engineering. On the cheap model the gate recovered most of the gap to
+Python (18 to 27, Python 29) without arbitrary code execution, and every check
+leaves a deterministic PASS/WARN/FAIL receipt instead of prose you have to trust.
+That receipt is the product. k=1 pilot, one model family, losses disclosed in
+the results file, including the harness v1 schema bug (A23 B23 C30) that the
+clean v2 rerun replaced.
 
 ## Tools
 
