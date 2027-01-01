@@ -82,7 +82,7 @@ def create_server() -> MCPServer:
     ) -> dict:
         """Verify an engineering calculation deterministically.
 
-        expression uses + - * / ** and whitelisted functions (sin, cos, sqrt,
+        expression uses + - * / ** (or ^) and whitelisted functions (sin, cos, sqrt,
         exp, log, abs, min, max, ...). inputs map names to quantity strings
         like "45 degC" or "10 kohm +- 5%", or objects {value, unit, tol_pct}.
         Note the parameter name: this tool takes "inputs";

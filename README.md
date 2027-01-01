@@ -185,24 +185,31 @@ With a datasheet or design bound attached, the same call also checks the result 
 }
 ```
 
-## Benchmark: what changed when a cheap model got the gate
+## Benchmark: 30 engineering traps across two model tiers
 
 30 frozen engineering traps (units, bounds, derating, tolerance), one run each
-condition, k=1. Full protocol, losses and limitations: `benchmark/RESULTS.md`.
+condition, k=1. Full protocol, losses and limitations:
+[benchmark/RESULTS.md](benchmark/RESULTS.md).
 
-| Model | Alone | + eng-verify-mcp | + Python |
+| Run | Alone | + eng-verify-mcp | + Python |
 |---|---:|---:|---:|
-| Gemini Flash-Lite (native harness v2) | 18/30 | **27/30** | 29/30 |
-| Gemini flagship (mediated relay) | 30/30 | 26/30 | 30/30 |
+| `gemini-3.5-flash-lite`, verifier v0.1.2, native function declarations (not MCP transport), k=1 | 18/30 | **27/30** | 29/30 |
+| Gemini flagship Neon High, verifier v0.1.1, mediated browser relay, k=1 | 30/30 | 26/30 | 30/30 |
 
 Read that honestly. On the flagship there was no accuracy lift to claim: it was
 already at ceiling, and the verifier condition lost 4 cases to tool friction,
-not wrong engineering. On the cheap model the gate recovered most of the gap to
-Python (18 to 27, Python 29) without arbitrary code execution, and every check
-leaves a deterministic PASS/WARN/FAIL receipt instead of prose you have to trust.
-That receipt is the product. k=1 pilot, one model family, losses disclosed in
-the results file, including the harness v1 schema bug (A23 B23 C30) that the
-clean v2 rerun replaced.
+not wrong engineering. On Flash-Lite the observed lift on this frozen set was
+18 to 27 (exact McNemar p=0.0039), with Python at 29; the verifier regressed
+on zero cases bare Flash-Lite got right, and verifier vs Python was not
+statistically significant at n=30 (exact McNemar p=0.50). That is an observed
+pilot result, not a guaranteed lift: bare Flash-Lite moved from 23/30 in
+harness v1 to 18/30 in the clean v2 rerun even though the bare condition's
+request was unchanged by the v2 tool-schema fix, so k=1 sampling variance is
+visible in the data. The verifier path needs no
+arbitrary code execution, and every check leaves a deterministic
+PASS/WARN/FAIL receipt instead of prose you have to trust. That receipt is the
+product. One model family, losses and paired statistics disclosed in the
+results file.
 
 ## Tools
 
