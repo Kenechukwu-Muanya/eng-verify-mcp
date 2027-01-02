@@ -1,5 +1,7 @@
 # eng-verify-mcp
 
+<!-- mcp-name: io.github.Kenechukwu-Muanya/eng-verify-mcp -->
+
 ## Stop AI agents from shipping Mars Climate Orbiter bugs.
 
 `eng-verify-mcp` is an atomic, unit-typed engineering sign-off gate for AI agents. It is not a generic calculator and not a generic unit converter.

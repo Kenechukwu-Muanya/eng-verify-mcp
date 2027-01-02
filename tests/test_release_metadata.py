@@ -3,9 +3,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_version_is_0_1_2_everywhere():
-    assert 'version = "0.1.2"' in (ROOT / "pyproject.toml").read_text()
-    assert '__version__ = "0.1.2"' in (
+def test_version_is_0_1_3_everywhere():
+    assert 'version = "0.1.3"' in (ROOT / "pyproject.toml").read_text()
+    assert '__version__ = "0.1.3"' in (
         ROOT / "src/eng_verify/__init__.py"
     ).read_text()
 
@@ -15,8 +15,8 @@ def test_publish_workflow_only_runs_for_version_tags():
     assert "if: startsWith(github.event.release.tag_name, 'v')" in workflow
 
 
-def test_changelog_documents_0_1_2():
+def test_changelog_documents_0_1_3():
     changelog = (ROOT / "CHANGELOG.md").read_text()
-    assert "## [0.1.2]" in changelog
+    assert "## [0.1.3]" in changelog
     assert "dimensionality" in changelog.lower()
     assert "benchmark-v1-frozen" in changelog

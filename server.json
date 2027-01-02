@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Kenechukwu-Muanya/eng-verify-mcp",
+  "title": "eng-verify-mcp",
+  "description": "Deterministic engineering verifier for AI agents: units, bounds, tolerances, and safety factors.",
+  "version": "0.1.3",
+  "repository": {
+    "url": "https://github.com/Kenechukwu-Muanya/eng-verify-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "eng-verify-mcp",
+      "version": "0.1.3",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "uvx"
+    }
+  ]
+}

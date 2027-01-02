@@ -8,7 +8,7 @@ Public API:
 
 from .engine import check_equation, convert_quantity, verify_calculation
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 __all__ = [
     "__version__",

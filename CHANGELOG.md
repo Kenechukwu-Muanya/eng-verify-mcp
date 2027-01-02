@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.3] - 2027-01-02
+
+- Add Official MCP Registry ownership marker and server.json metadata.
+
 ## [0.1.2] - 2026-12-28
 
 - Accept `^` as exponentiation in expressions instead of rejecting it as bitwise XOR, fixing benchmark v1 tool friction.
